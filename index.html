@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>1112962 -FinalTerm</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:rgba(255,255,255,.06); --card2:rgba(0,0,0,.35);
+      --text:#eaf0ff; --muted:rgba(234,240,255,.72);
+      --accent:#7dd3fc; --warn:#fbbf24; --bad:#fb7185; --good:#86efac;
+      --wood1:#b7791f; --wood2:#8b5a2b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background:radial-gradient(1200px 600px at 20% 10%, rgba(125,211,252,.18), transparent 60%),
+                 radial-gradient(900px 500px at 80% 20%, rgba(134,239,172,.12), transparent 55%),
+                 linear-gradient(135deg, #0b1220, #0b1a2e);
+      color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,"Noto Sans TC","PingFang TC",sans-serif;
+      padding:18px;
+    }
+    .wrap{
+      width:min(980px, 100%); display:grid; grid-template-columns: 1fr 320px; gap:16px;
+    }
+    @media (max-width: 860px){ .wrap{grid-template-columns:1fr} }
+    .card{
+      background:var(--card); border:1px solid rgba(255,255,255,.10);
+      border-radius:18px; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+      overflow:hidden;
+    }
+    .header{
+      padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background:linear-gradient(135deg, rgba(125,211,252,.18), rgba(0,0,0,.0));
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    .title{
+      font-weight:800; letter-spacing:.3px; font-size:20px; display:flex; align-items:center; gap:10px;
+    }
+    .badge{
+      font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(125,211,252,.15);
+      border:1px solid rgba(125,211,252,.35); color:var(--text);
+    }
+    .status{
+      padding:12px 18px; font-size:14px; line-height:1.55; color:var(--muted);
+      background:rgba(0,0,0,.20); border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    .status strong{ color:var(--text) }
+    .board-area{
+      display:flex; align-items:center; justify-content:center; padding:18px;
+      background:linear-gradient(135deg, rgba(0,0,0,.30), rgba(0,0,0,.10));
+    }
+    canvas{
+      width:min(540px, 100%); height:auto; border-radius:16px;
+      background:radial-gradient(circle at 30% 20%, rgba(255,255,255,.10), transparent 55%),
+                 radial-gradient(circle at 80% 70%, rgba(0,0,0,.25), transparent 60%),
+                 linear-gradient(135deg, var(--wood1), var(--wood2));
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 16px 40px rgba(0,0,0,.45);
+      cursor:pointer;
+      touch-action: manipulation;
+    }
+    .side{
+      padding:14px;
+    }
+    .panel-title{ font-weight:800; margin:4px 0 10px 0; font-size:14px; color:var(--text) }
+    .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0; }
+    .kpi{
+      background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.10);
+      border-radius:14px; padding:12px; margin:10px 0;
+    }
+    .kpi .big{ font-size:22px; font-weight:900; color:var(--text); }
+    .muted{ color:var(--muted); font-size:12px; line-height:1.4 }
+    .btns{ display:grid; gap:10px; margin-top:10px }
+    button{
+      appearance:none; border:none; border-radius:14px; padding:12px 12px; cursor:pointer;
+      font-weight:800; color:#06111e;
+      background:linear-gradient(135deg, rgba(125,211,252,1), rgba(134,239,172,1));
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      transition: transform .12s ease, filter .12s ease;
+    }
+    button:hover{ transform: translateY(-1px); filter: brightness(1.03) }
+    button:disabled{ cursor:not-allowed; filter: grayscale(1) brightness(.85); transform:none; }
+    .btn-ghost{
+      background:rgba(255,255,255,.10); color:var(--text);
+      border:1px solid rgba(255,255,255,.16); box-shadow:none;
+    }
+    .btn-warn{
+      background:linear-gradient(135deg, rgba(251,191,36,1), rgba(245,158,11,1));
+    }
+    .hint{
+      margin-top:10px; padding:10px 12px; border-radius:14px;
+      border:1px dashed rgba(255,255,255,.22); background:rgba(0,0,0,.18);
+      font-size:12px; color:var(--muted); line-height:1.5;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px; display:inline-block; margin-right:8px;
+      background: rgba(255,255,255,.35);
+    }
+    .dot.black{ background:#111 }
+    .dot.white{ background:#f7f7f7; border:1px solid rgba(0,0,0,.25) }
+    .tag{
+      font-size:12px; padding:6px 10px; border-radius:999px;
+      background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.12);
+      color:var(--muted);
+    }
+    a{ color: var(--accent); text-decoration:none }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div class="title">九路圍棋（9×9） <span class="badge" id="phaseBadge">對局中</span></div>
+        <div class="tag" id="aiTag">AI：開</div>
+      </div>
+      <div class="status" id="status">
+        <strong>🖤 黑棋先手</strong>：請點擊棋盤「格線交叉點」下子。<br>
+        規則：禁著（自殺/劫/超級劫禁止）、提子、讓子、連續雙方讓子終局、終局決算（可手動標記死子）。
+      </div>
+      <div class="board-area">
+        <canvas id="go" width="540" height="540" aria-label="9x9 go board"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="side">
+        <div class="panel-title">資訊</div>
+        <div class="kpi">
+          <div class="row">
+            <div><span class="dot black"></span>黑（玩家）</div>
+            <div class="big" id="blackArea">0</div>
+          </div>
+          <div class="row">
+            <div><span class="dot white"></span>白（電腦）</div>
+            <div class="big" id="whiteArea">0</div>
+          </div>
+          <div class="row">
+            <div class="muted">提子（captured）</div>
+            <div class="muted">黑：<span id="capB">0</span>　白：<span id="capW">0</span></div>
+          </div>
+          <div class="row">
+            <div class="muted">連續讓子</div>
+            <div class="muted"><span id="passCount">0</span> / 2</div>
+          </div>
+        </div>
+
+        <div class="panel-title">操作</div>
+        <div class="btns">
+          <button id="btnPass" class="btn-warn">讓子（Pass）</button>
+          <button id="btnUndo" class="btn-ghost">悔棋（Undo）</button>
+          <button id="btnNew">新局（New Game）</button>
+          <button id="btnAI" class="btn-ghost">AI 開關</button>
+          
+          <button id="btnAtari" class="btn-ghost">叫吃警告：開</button>
+          <button id="btnTerr" class="btn-ghost">地盤顯示：開</button>
+<button id="btnFinish" class="btn-ghost" disabled>終局結算（Finish）</button>
+        </div>
+
+        <div class="hint">
+          <div style="margin-bottom:6px"><strong>終局決算（重要）</strong></div>
+          連續雙方讓子（Pass×2）後會進入「數子階段」。此時你可以<strong>點擊一整塊棋</strong>標記「死子」（變淡），再按「終局結算」完成計分。<br><br>
+          
+        </div>
+
+        <div class="hint" style="margin-top:10px">
+          這份版本：棋子落在格線交叉點、補完整禁著判定（自殺+劫/超級劫）、雙方讓子終局、並加入終局決算（手動死子）。
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // === Constants ===
+  const N = 9;
+  const EMPTY = 0, BLACK = 1, WHITE = -1;
+
+  // Canvas geometry
+  const canvas = document.getElementById("go");
+  const ctx = canvas.getContext("2d");
+
+  const PAD = 42;                 // margin for grid
+  const GRID = (canvas.width - 2*PAD) / (N-1);   // distance between intersections
+  const R = GRID * 0.42;          // stone radius
+  const HIT = GRID * 0.48;        // click threshold
+  const STAR = [ [2,2],[2,6],[6,2],[6,6],[4,4] ]; // 9x9 star points
+
+  // UI elements
+  const elStatus = document.getElementById("status");
+  const elPassCount = document.getElementById("passCount");
+  const elBadge = document.getElementById("phaseBadge");
+  const elAITag = document.getElementById("aiTag");
+  const elAreaB = document.getElementById("blackArea");
+  const elAreaW = document.getElementById("whiteArea");
+  const elCapB = document.getElementById("capB");
+  const elCapW = document.getElementById("capW");
+
+  const btnPass = document.getElementById("btnPass");
+  const btnUndo = document.getElementById("btnUndo");
+  const btnNew  = document.getElementById("btnNew");
+  const btnAI   = document.getElementById("btnAI");
+  const btnAtari = document.getElementById("btnAtari");
+  const btnTerr  = document.getElementById("btnTerr");
+  const btnFinish = document.getElementById("btnFinish");
+
+  // === Game state ===
+  let board, current, consecutivePasses, gameOver, phase;
+  let capturesB, capturesW;        // prisoners captured during play
+  let aiEnabled;
+
+
+  // UI/UX toggles
+  let atariEnabled = true;
+  let territoryEnabled = true;
+
+  // capture animation (UX)
+  let capFx = []; // {r,c,t0}
+  const CAP_FX_MS = 360;
+  // For ko / superko: store hashes of positions that have occurred in the current game line
+  let history; // [{board: number[][], current, consecutivePasses, capturesB, capturesW, deadMark, phase, hash}]
+  let seenHashes;
+
+  // Scoring phase: mark dead stones (boolean N*N)
+  let deadMark;
+
+  function deepCopyBoard(b){ return b.map(row => row.slice()); }
+  function inside(r,c){ return r>=0 && r<N && c>=0 && c<N; }
+
+  function serialize(b){
+    // include board only (positional superko)
+    return b.map(row => row.join(",")).join(";");
+  }
+
+  function resetGame(){
+    board = Array.from({length:N}, () => Array(N).fill(EMPTY));
+    current = BLACK;
+    consecutivePasses = 0;
+    capturesB = 0; capturesW = 0;
+    gameOver = false;
+    phase = "play"; // play | score
+    deadMark = Array.from({length:N}, () => Array(N).fill(false));
+    history = [];
+    seenHashes = new Set();
+    aiEnabled = true;
+
+    atariEnabled = true;
+    territoryEnabled = true;
+    capFx = [];
+    const h = serialize(board);
+    history.push(snapshot(h));
+    seenHashes.add(h);
+
+    updateAll();
+  }
+
+  function snapshot(hash){
+    return {
+      board: deepCopyBoard(board),
+      current,
+      consecutivePasses,
+      capturesB, capturesW,
+      deadMark: deadMark.map(row => row.slice()),
+      phase,
+      hash
+    };
+  }
+
+  function restoreFrom(s){
+    board = deepCopyBoard(s.board);
+    current = s.current;
+    consecutivePasses = s.consecutivePasses;
+    capturesB = s.capturesB; capturesW = s.capturesW;
+    deadMark = s.deadMark.map(row => row.slice());
+    phase = s.phase;
+  }
+
+  // === Group / liberties ===
+  function groupAt(b, r, c){
+    const color = b[r][c];
+    if(color === EMPTY) return {color, stones: [], liberties: 0};
+    const stack = [[r,c]];
+    const vis = Array.from({length:N}, () => Array(N).fill(false));
+    vis[r][c] = true;
+    const stones = [];
+    let liberties = 0;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    while(stack.length){
+      const [x,y] = stack.pop();
+      stones.push([x,y]);
+      for(const [dx,dy] of dirs){
+        const nx = x+dx, ny=y+dy;
+        if(!inside(nx,ny)) continue;
+        if(b[nx][ny] === EMPTY){
+          liberties++;
+        } else if(b[nx][ny] === color && !vis[nx][ny]){
+          vis[nx][ny]=true;
+          stack.push([nx,ny]);
+        }
+      }
+    }
+    return {color, stones, liberties};
+  }
+
+  function removeStones(b, stones){
+    for(const [r,c] of stones) b[r][c] = EMPTY;
+  }
+
+  // === Move legality (occupied, suicide, capture) + (super)ko ===
+  function tryMove(r,c,color){
+    if(!inside(r,c)) return {ok:false, reason:"超出棋盤"};
+    if(board[r][c] !== EMPTY) return {ok:false, reason:"這裡已有棋子"};
+    if(phase !== "play") return {ok:false, reason:"目前在數子階段，不能下子"};
+
+    const b2 = deepCopyBoard(board);
+    b2[r][c] = color;
+
+    // capture adjacent opponent groups with no liberties
+    const opp = -color;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    let captured = [];
+    for(const [dx,dy] of dirs){
+      const nr=r+dx, nc=c+dy;
+      if(!inside(nr,nc)) continue;
+      if(b2[nr][nc] === opp){
+        const g = groupAt(b2, nr, nc);
+        if(g.liberties === 0){
+          captured = captured.concat(g.stones);
+        }
+      }
+    }
+    // remove captured stones
+    removeStones(b2, captured);
+
+    // suicide check: own group must have liberties after captures (or must have captured something)
+    const self = groupAt(b2, r, c);
+    if(self.liberties === 0){
+      return {ok:false, reason:"禁著：自殺（下完沒有氣）"};
+    }
+
+    // superko check: position must be new
+    const hash = serialize(b2);
+    if(seenHashes.has(hash)){
+      return {ok:false, reason:"禁著：劫/超級劫（局面重複）"};
+    }
+
+    return {ok:true, b2, captured, hash};
+  }
+
+  function applyMove(r,c,color){
+    const res = tryMove(r,c,color);
+    if(!res.ok) return res;
+
+    board = res.b2;
+
+    // update captures counter (prisoners)
+    if(res.captured.length){
+      if(color === BLACK) capturesB += res.captured.length;
+      else capturesW += res.captured.length;
+    }
+
+
+    // capture FX: mark removed stones for a short animation
+    if(res.captured.length){
+      const t0 = performance.now();
+      for(const [x,y] of res.captured){
+        capFx.push({r:x, c:y, t0});
+      }
+    }
+    // pass reset
+    consecutivePasses = 0;
+
+    // switch player
+    current = -color;
+
+    // record history
+    history.push(snapshot(res.hash));
+    rebuildSeenHashes();
+
+    updateAll();
+    return {ok:true};
+  }
+
+  function rebuildSeenHashes(){
+    // rebuild from history for correctness after undo
+    seenHashes = new Set(history.map(h => h.hash));
+  }
+
+  // === Pass / end condition ===
+  function doPass(auto=false){
+    if(gameOver) return;
+
+    if(phase !== "play"){
+      setStatus("目前在數子階段，不能讓子。若要重新下，請按「新局」。", "warn");
+      return;
+    }
+
+    consecutivePasses++;
+    current = -current;
+    history.push(snapshot(serialize(board))); // position unchanged
+    rebuildSeenHashes();
+
+    updateAll();
+
+    if(consecutivePasses >= 2){
+      enterScoring("✅ 雙方連續讓子（Pass×2）→ 進入終局數子");
+      return;
+    }
+
+    // If next player has no legal moves, auto-pass (rare with superko, but still possible)
+    if(!hasAnyLegalMove(current)){
+      // avoid infinite loop: if both have no legal move, also finish
+      if(!hasAnyLegalMove(-current)){
+        enterScoring("✅ 雙方皆無合法棋步 → 進入終局數子");
+        return;
+      }
+      setTimeout(() => doPass(true), 350);
+    } else {
+      // AI response
+      if(aiEnabled && current === WHITE){
+        setTimeout(aiMove, 280);
+      }
+    }
+
+    if(!auto){
+      setStatus(`已讓子。輪到 ${current===BLACK?"🖤黑棋":"⚪白棋(AI)"}。`, "info");
+    }
+  }
+
+  function enterScoring(reason){
+    phase = "score";
+    elBadge.textContent = "數子中";
+    btnFinish.disabled = false;
+    btnPass.disabled = true;
+
+    setStatus(
+      `${reason}<br>
+      目前是<strong>數子階段</strong>：點擊棋子可<strong>整塊標記死子</strong>（會變淡），再按「終局結算」。`,
+      "info"
+    );
+    updateAll();
+  }
+
+  function finishScoring(){
+    if(phase !== "score") return;
+    const {black, white, detail} = computeAreaScoreWithDead();
+    gameOver = true;
+    elBadge.textContent = "已結束";
+    btnFinish.disabled = true;
+    btnUndo.disabled = true;
+    btnAI.disabled = true;
+    btnNew.disabled = false;
+
+    const winner = black > white ? "🖤 黑棋勝" : (white > black ? "⚪ 白棋勝" : "🤝 平手");
+    const margin = Math.abs(black - white);
+
+    elAreaB.textContent = black;
+    elAreaW.textContent = white;
+
+    setStatus(
+      `✅ 終局決算完成<br><strong>${winner}</strong>（差 ${margin} 目）<br>
+       黑：${black}　白：${white}<br>
+       <span class="muted">（面積計分：活棋 + 圍地；死子視為被提走）</span>`,
+      "good"
+    );
+  }
+
+  // === Legal moves existence (for pass/ai) ===
+  function hasAnyLegalMove(color){
+    for(let r=0;r<N;r++){
+      for(let c=0;c<N;c++){
+        const t = tryMove(r,c,color);
+        if(t.ok) return true;
+      }
+    }
+    return false;
+  }
+
+  // === AI (simple heuristic) ===
+  function aiMove(){
+    if(gameOver || phase !== "play") return;
+    if(current !== WHITE || !aiEnabled) return;
+
+    // Generate legal moves and score them
+    const moves = [];
+    for(let r=0;r<N;r++){
+      for(let c=0;c<N;c++){
+        const t = tryMove(r,c,WHITE);
+        if(!t.ok) continue;
+        const s = evaluateHeuristic(t, r, c);
+        moves.push({r,c,s});
+      }
+    }
+
+    if(!moves.length){
+      doPass(true);
+      return;
+    }
+    moves.sort((a,b)=> b.s - a.s);
+    applyMove(moves[0].r, moves[0].c, WHITE);
+  }
+
+  function evaluateHeuristic(t, r, c){
+    // higher is better for WHITE
+    let score = 0;
+
+    // capture priority
+    score += t.captured.length * 30;
+
+    // star points and corners/edges
+    if(STAR.some(([x,y])=>x===r && y===c)) score += 8;
+    if((r===0||r===N-1) && (c===0||c===N-1)) score += 6;
+    if(r===0||r===N-1||c===0||c===N-1) score += 3;
+
+    // avoid filling own eyes a bit (approx): if all 4-neighbors are WHITE or wall, penalize
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    let ownAround=0, emptyAround=0, oppAround=0;
+    for(const [dx,dy] of dirs){
+      const nr=r+dx, nc=c+dy;
+      if(!inside(nr,nc)) { ownAround++; continue; }
+      if(board[nr][nc]===WHITE) ownAround++;
+      else if(board[nr][nc]===EMPTY) emptyAround++;
+      else oppAround++;
+    }
+    if(ownAround===4) score -= 6;
+    score += oppAround * 2 + emptyAround * 1;
+
+    // prefer moves that increase liberties of resulting group
+    const g = groupAt(t.b2, r, c);
+    score += Math.min(10, g.liberties);
+
+    return score;
+  }
+
+  // === Scoring (Area scoring with manual dead marking) ===
+  function computeAreaScoreWithDead(){
+    // 1) Build "alive" board: remove dead stones
+    const b2 = deepCopyBoard(board);
+    let deadB = 0, deadW = 0;
+    for(let r=0;r<N;r++){
+      for(let c=0;c<N;c++){
+        if(deadMark[r][c]){
+          if(b2[r][c]===BLACK) deadB++;
+          if(b2[r][c]===WHITE) deadW++;
+          b2[r][c]=EMPTY;
+        }
+      }
+    }
+
+    // dead stones count as prisoners for opponent (common practice during scoring)
+    const capB2 = capturesB + deadW; // black captured + white dead
+    const capW2 = capturesW + deadB;
+
+    // 2) Count stones on board
+    let black = 0, white = 0;
+    for(let r=0;r<N;r++){
+      for(let c=0;c<N;c++){
+        if(b2[r][c]===BLACK) black++;
+        else if(b2[r][c]===WHITE) white++;
+      }
+    }
+
+    // 3) Territory by flood fill on empty points
+    const visited = Array.from({length:N},()=>Array(N).fill(false));
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+    for(let r=0;r<N;r++){
+      for(let c=0;c<N;c++){
+        if(b2[r][c]!==EMPTY || visited[r][c]) continue;
+
+        // BFS region
+        const stack=[[r,c]];
+        visited[r][c]=true;
+        const region=[];
+        let borderB=0, borderW=0;
+
+        while(stack.length){
+          const [x,y]=stack.pop();
+          region.push([x,y]);
+          for(const [dx,dy] of dirs){
+            const nx=x+dx, ny=y+dy;
+            if(!inside(nx,ny)) continue;
+            if(b2[nx][ny]===EMPTY && !visited[nx][ny]){
+              visited[nx][ny]=true;
+              stack.push([nx,ny]);
+            } else if(b2[nx][ny]===BLACK){
+              borderB++;
+            } else if(b2[nx][ny]===WHITE){
+              borderW++;
+            }
+          }
+        }
+
+        // Decide territory owner: only count if bordered by one color exclusively
+        if(borderB>0 && borderW===0) black += region.length;
+        else if(borderW>0 && borderB===0) white += region.length;
+        // else neutral/dame -> no one
+      }
+    }
+
+    // Note: we already show prisoners separately. Many classes accept either area score only,
+    // or "area + prisoners". To keep intuitive, we show area only on the KPI, and show prisoners in detail.
+    return {
+      black, white,
+      detail: {deadB, deadW, capB2, capW2}
+    };
+  }
+
+  // === Scoring phase interactions: toggle dead group ===
+  function toggleDeadGroup(r,c){
+    if(phase !== "score") return;
+    const color = board[r][c];
+    if(color===EMPTY) return;
+
+    const g = groupAt(board, r, c);
+    // determine target state: toggle based on first stone
+    const target = !deadMark[g.stones[0][0]][g.stones[0][1]];
+    for(const [x,y] of g.stones){
+      deadMark[x][y]=target;
+    }
+    updateAll(true);
+  }
+
+  
+  // === UI/UX helpers: atari (one-liberty) + territory preview ===
+  function computeAtariMap(b){
+    const seen = Array.from({length:N}, () => Array(N).fill(false));
+    const atari = Array.from({length:N}, () => Array(N).fill(false));
+    for(let r=0;r<N;r++){
+      for(let c=0;c<N;c++){
+        if(b[r][c]===EMPTY || seen[r][c]) continue;
+        const g = groupAt(b, r, c);
+        for(const [x,y] of g.stones) seen[x][y]=true;
+        if(g.liberties===1){
+          for(const [x,y] of g.stones) atari[x][y]=true;
+        }
+      }
+    }
+    return atari;
+  }
+
+  function computeTerritoryOwnerMap(b, dead){
+    // Build an "alive" board: remove marked-dead stones (for score phase display)
+    const b2 = deepCopyBoard(b);
+    if(dead){
+      for(let r=0;r<N;r++){
+        for(let c=0;c<N;c++){
+          if(dead[r][c]) b2[r][c]=EMPTY;
+        }
+      }
+    }
+    const owner = Array.from({length:N},()=>Array(N).fill(0)); // BLACK | WHITE | 0
+    const visited = Array.from({length:N},()=>Array(N).fill(false));
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for(let r=0;r<N;r++){
+      for(let c=0;c<N;c++){
+        if(b2[r][c]!==EMPTY || visited[r][c]) continue;
+        const stack=[[r,c]];
+        visited[r][c]=true;
+        const region=[];
+        let touchB=false, touchW=false;
+        while(stack.length){
+          const [x,y]=stack.pop();
+          region.push([x,y]);
+          for(const [dx,dy] of dirs){
+            const nx=x+dx, ny=y+dy;
+            if(!inside(nx,ny)) continue;
+            if(b2[nx][ny]===EMPTY && !visited[nx][ny]){
+              visited[nx][ny]=true;
+              stack.push([nx,ny]);
+            } else if(b2[nx][ny]===BLACK){
+              touchB=true;
+            } else if(b2[nx][ny]===WHITE){
+              touchW=true;
+            }
+          }
+        }
+        if(touchB && !touchW){
+          for(const [x,y] of region) owner[x][y]=BLACK;
+        } else if(touchW && !touchB){
+          for(const [x,y] of region) owner[x][y]=WHITE;
+        }
+      }
+    }
+    return owner;
+  }
+
+// === Rendering ===
+  function xyToRC(x,y){
+    // convert canvas coords to nearest intersection
+    const c = Math.round((x - PAD)/GRID);
+    const r = Math.round((y - PAD)/GRID);
+    if(!inside(r,c)) return null;
+    const ix = PAD + c*GRID;
+    const iy = PAD + r*GRID;
+    const dist = Math.hypot(x-ix, y-iy);
+    if(dist > HIT) return null;
+    return {r,c, ix, iy};
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+
+    // grid
+    ctx.save();
+    ctx.translate(0.5,0.5);
+    ctx.strokeStyle = "rgba(40,25,10,0.92)";
+    ctx.lineWidth = 3;
+
+    for(let i=0;i<N;i++){
+      const p = PAD + i*GRID;
+      // horizontal
+      ctx.beginPath();
+      ctx.moveTo(PAD, p);
+      ctx.lineTo(PAD + (N-1)*GRID, p);
+      ctx.stroke();
+      // vertical
+      ctx.beginPath();
+      ctx.moveTo(p, PAD);
+      ctx.lineTo(p, PAD + (N-1)*GRID);
+      ctx.stroke();
+    }
+
+    // star points
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    for(const [r,c] of STAR){
+      const x = PAD + c*GRID;
+      const y = PAD + r*GRID;
+      ctx.beginPath();
+      ctx.arc(x,y, 4.2, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    
+    // territory preview (alive area / territory overlay)
+    if(territoryEnabled){
+      const owner = computeTerritoryOwnerMap(board, phase==="score" ? deadMark : null);
+      for(let r=0;r<N;r++){
+        for(let c=0;c<N;c++){
+          if(owner[r][c]===0) continue;
+          const x = PAD + c*GRID;
+          const y = PAD + r*GRID;
+          ctx.save();
+          ctx.globalAlpha = (phase==="score") ? 0.18 : 0.10;
+          ctx.fillStyle = (owner[r][c]===BLACK) ? "rgba(0,0,0,1)" : "rgba(255,255,255,1)";
+          ctx.beginPath();
+          ctx.arc(x,y, R*0.58, 0, Math.PI*2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+// stones
+    for(let r=0;r<N;r++){
+      for(let c=0;c<N;c++){
+        const v = board[r][c];
+        if(v===EMPTY) continue;
+        const x = PAD + c*GRID;
+        const y = PAD + r*GRID;
+        drawStone(x,y, v, deadMark[r][c]);
+      }
+    }
+
+    
+    // capture animation FX (rings)
+    if(capFx.length){
+      const now = performance.now();
+      capFx = capFx.filter(f => (now - f.t0) < CAP_FX_MS);
+      for(const f of capFx){
+        const t = (now - f.t0) / CAP_FX_MS; // 0..1
+        const x = PAD + f.c*GRID;
+        const y = PAD + f.r*GRID;
+        ctx.save();
+        ctx.globalAlpha = (1 - t) * 0.75;
+        ctx.strokeStyle = "rgba(251,113,133,1)";
+        ctx.lineWidth = 3 + (1 - t) * 3;
+        ctx.beginPath();
+        ctx.arc(x,y, R*(0.4 + t*1.0), 0, Math.PI*2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // atari warning (groups with 1 liberty)
+    if(atariEnabled){
+      const atari = computeAtariMap(board);
+      for(let r=0;r<N;r++){
+        for(let c=0;c<N;c++){
+          if(!atari[r][c]) continue;
+          const x = PAD + c*GRID;
+          const y = PAD + r*GRID;
+          ctx.save();
+          ctx.strokeStyle = "rgba(248,113,113,.95)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(x,y, R*1.12, 0, Math.PI*2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+// hover hint dot (only in play & black turn)
+    if(phase==="play" && !gameOver && current===BLACK){
+      const pos = lastHover;
+      if(pos && board[pos.r][pos.c]===EMPTY){
+        const t = tryMove(pos.r,pos.c,BLACK);
+        if(t.ok){
+          ctx.save();
+          ctx.globalAlpha = 0.35;
+          drawStone(pos.ix,pos.iy, BLACK, false, true);
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  function drawStone(x,y,color,isDead,ghost=false){
+    ctx.save();
+    ctx.translate(x,y);
+
+    const grad = ctx.createRadialGradient(-R*0.35, -R*0.35, R*0.3, 0,0, R*1.2);
+    if(color===BLACK){
+      grad.addColorStop(0, "#2a2a2a");
+      grad.addColorStop(1, "#050505");
+    }else{
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(1, "#d7d7d7");
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0,0,R,0,Math.PI*2);
+    ctx.fill();
+
+    // highlight ring (last move)
+    if(lastMove && lastMove.r===Math.round((y-PAD)/GRID) && lastMove.c===Math.round((x-PAD)/GRID) && !ghost){
+      ctx.strokeStyle = "rgba(255,215,0,.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0,0,R+2.5,0,Math.PI*2);
+      ctx.stroke();
+    }
+
+    if(isDead && !ghost){
+      ctx.globalAlpha = 0.40;
+      ctx.fillStyle = "rgba(255,255,255,.35)";
+      ctx.beginPath();
+      ctx.arc(0,0,R*0.85,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // === Status / UI ===
+  function setStatus(html, tone="info"){
+    // tone: info | warn | good | bad
+    let prefix = "";
+    if(tone==="warn") prefix = "⚠️ ";
+    if(tone==="bad") prefix = "⛔ ";
+    if(tone==="good") prefix = "✅ ";
+    elStatus.innerHTML = prefix + html;
+  }
+
+  function updateAll(skipStatus=false){
+    draw();
+    elPassCount.textContent = String(consecutivePasses);
+    elCapB.textContent = String(capturesB);
+    elCapW.textContent = String(capturesW);
+
+    // area kpi: during play show stones count (simple, stable). During score show recomputed area with dead marks.
+    if(phase==="score"){
+      const {black, white} = computeAreaScoreWithDead();
+      elAreaB.textContent = String(black);
+      elAreaW.textContent = String(white);
+    }else{
+      let b=0,w=0;
+      for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+        if(board[r][c]===BLACK) b++;
+        else if(board[r][c]===WHITE) w++;
+      }
+      elAreaB.textContent = String(b);
+      elAreaW.textContent = String(w);
+    }
+
+    elBadge.textContent = (phase==="play" ? "對局中" : (gameOver ? "已結束" : "數子中"));
+
+    elAITag.textContent = "AI：" + (aiEnabled ? "開" : "關");
+
+
+    if(btnAtari) btnAtari.textContent = "叫吃警告：" + (atariEnabled ? "開" : "關");
+    if(btnTerr)  btnTerr.textContent  = "地盤顯示：" + (territoryEnabled ? "開" : "關");
+    btnPass.disabled = gameOver || phase!=="play";
+    btnFinish.disabled = (phase!=="score") || gameOver;
+
+    if(skipStatus) return;
+
+    if(gameOver){
+      // keep existing status
+      return;
+    }
+
+    if(phase==="play"){
+      const who = current===BLACK ? "🖤 黑棋（你）" : "⚪ 白棋（AI）";
+      setStatus(`${who} 回合：請點擊交叉點下子。<br><span class="muted">提示：如果不能下子，請按「讓子」。</span>`);
+    }
+  }
+
+  // === Mouse / touch interactions ===
+  let lastHover = null;
+  let lastMove = null;
+
+  function handlePlaceAtCanvas(ev){
+    if(gameOver) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (ev.clientY - rect.top) * (canvas.height / rect.height);
+    const pos = xyToRC(x,y);
+    if(!pos) return;
+
+    if(phase==="score"){
+      toggleDeadGroup(pos.r,pos.c);
+      return;
+    }
+
+    // only allow user as BLACK
+    if(current !== BLACK) return;
+
+    const res = applyMove(pos.r,pos.c,BLACK);
+    if(!res.ok){
+      setStatus(res.reason, "bad");
+      return;
+    }
+    lastMove = {r:pos.r,c:pos.c};
+    draw();
+
+    // AI response
+    if(aiEnabled){
+      setTimeout(aiMove, 260);
+    }
+  }
+
+  canvas.addEventListener("click", handlePlaceAtCanvas);
+  canvas.addEventListener("mousemove", (ev)=>{
+    if(phase!=="play" || gameOver || current!==BLACK) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (ev.clientY - rect.top) * (canvas.height / rect.height);
+    const pos = xyToRC(x,y);
+    lastHover = pos;
+    draw();
+  });
+  canvas.addEventListener("mouseleave", ()=>{ lastHover=null; draw(); });
+
+  // Touch support
+  canvas.addEventListener("touchstart", (e)=>{
+    if(!e.touches || !e.touches[0]) return;
+    const t = e.touches[0];
+    handlePlaceAtCanvas({clientX:t.clientX, clientY:t.clientY});
+  }, {passive:true});
+
+  // === Buttons ===
+  btnPass.addEventListener("click", ()=> doPass(false));
+
+  btnUndo.addEventListener("click", ()=>{
+    if(history.length <= 1 || gameOver) return;
+    history.pop(); // remove current
+    const prev = history[history.length-1];
+    restoreFrom(prev);
+    rebuildSeenHashes();
+    // restore last move indicator: approximate by scanning history tail
+    lastMove = null;
+    setStatus("已悔棋。", "info");
+    updateAll(true);
+    updateAll(false);
+  });
+
+  btnNew.addEventListener("click", ()=>{
+    resetGame();
+    setStatus("已開新局。🖤 黑棋先手。", "good");
+  });
+
+  btnAI.addEventListener("click", ()=>{
+    aiEnabled = !aiEnabled;
+    elAITag.textContent = "AI：" + (aiEnabled ? "開" : "關");
+    if(aiEnabled && phase==="play" && current===WHITE && !gameOver){
+      setTimeout(aiMove, 200);
+    }
+  });
+
+
+  btnAtari.addEventListener("click", ()=>{
+    atariEnabled = !atariEnabled;
+    updateAll(true);
+    updateAll(false);
+  });
+
+  btnTerr.addEventListener("click", ()=>{
+    territoryEnabled = !territoryEnabled;
+    updateAll(true);
+    updateAll(false);
+  });
+  btnFinish.addEventListener("click", finishScoring);
+
+  // Initial draw
+  resetGame();
+})();
+</script>
+</body>
+</html>
